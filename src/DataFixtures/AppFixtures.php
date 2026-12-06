@@ -9,6 +9,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
+use App\Entity\WatchlistItem;
 
 class AppFixtures extends Fixture
 {
@@ -38,6 +39,7 @@ class AppFixtures extends Fixture
             $categories[] = $category;
         }
 
+        $movies = [];
         for ($i = 0; $i < 30; $i++) {
             $movie = new Movie();
             $movie->setTitre(ucfirst($faker->words(3, true)))
@@ -48,8 +50,19 @@ class AppFixtures extends Fixture
                 ->setDateSortie($faker->dateTimeBetween('-30 years', 'now'))
                 ->setCategory($faker->randomElement($categories));
             $manager->persist($movie);
+            $movies[] = $movie;
+        }
+        foreach (array_slice($movies, 0, 5) as $index => $movie) {
+            $item = (new WatchlistItem())
+                ->setUser($user)
+                ->setMovie($movie)
+                ->setStatus($index % 2 === 0 ? WatchlistItem::STATUS_TO_WATCH : WatchlistItem::STATUS_SEEN);
+            $manager->persist($item);
         }
 
+        $manager->persist(
+            (new WatchlistItem())->setUser($admin)->setMovie($movies[10])->setNote('Watchlist privée de l\'admin')
+        );
         $manager->flush();
     }
 }

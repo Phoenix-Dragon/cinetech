@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ma watchlist{% endblock %}
+
+{% block body %}
+    <main class="min-h-screen bg-slate-950 px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-4xl">
+            <h1 class="text-3xl font-bold text-white">Ma watchlist</h1>
+            <p class="mt-1 text-sm text-slate-400">{{ items|length }} film(s)</p>
+
+            <nav class="mt-6 flex gap-2 text-sm">
+                {% for label, value in {'Tous': null, 'À voir': 'a_voir', 'Déjà vu': 'vu'} %}
+                    <a
+                        href="{{ value ? path('app_watchlist_index', {statut : value}) : path('app_watchlist_index') }}"
+                        class="rounded-full px-4 py-2 {{ status == value ? 'bg-amber-400 font-bold text-slate-950' : 'bg-white/10 text-slate-300 hover:bg-white/20' }}"
+                    >
+                        {{ label }}
+                    </a>
+                {% endfor %}
+            </nav>
+
+            <div class="mt-6 space-y-4">
+                {% for item in items %}
+                    <article class="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900 p-5">
+                        <div>
+                            <a href="{{ path('app_movie_show', {id: item.movie.id}) }}" class="text-lg font-bold text-white hover:text-amber-300">
+                                {{ item.movie.titre }}
+                            </a>
+                            <p class="mt-1 text-sm text-slate-400">
+                                {{ item.movie.category.name }} · ajouté le {{ item.addedAt|date('d/m/Y') }}
+                            </p>
+                            {% if item.note %}
+                                <p class="mt-2 whitespace-pre-line text-sm italic text-slate-300">« {{ item.note }} »</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                class="js-watchlist-status rounded-full px-4 py-1.5 text-sm font-bold text-white {{ item.seen ? 'bg-emerald-600' : 'bg-amber-500' }}"
+                                data-url="{{ path('app_watchlist_status', {id: item.id}) }}"
+                                data-csrf="{{ csrf_token('watchlist_status' ~ item.id) }}"
+                            >
+                                {{ item.statusLabel }}
+                            </button>
+
+                            <a
+                                href="{{ path('app_watchlist_edit', {id: item.id}) }}"
+                                class="rounded-full bg-white/10 px-4 py-1.5 text-sm text-white hover:bg-white/20"
+                            >Modifier</a>
+
+                            <form
+                                method="post"
+                                action="{{ path('app_watchlist_delete', {id: item.id}) }}"
+                                onsubmit="return confirm('Retirer ce film de votre watchlist ?');"
+                            >
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_watchlist' ~ item.id) }}">
+                                <button type="submit" class="rounded-full bg-red-600 px-4 py-1.5 text-sm text-white hover:bg-red-500">Retirer</button>
+                            </form>
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="text-slate-400">
+                        Votre watchlist est vide.
+                        <a href="{{ path('app_movie_index') }}" class="text-amber-300 hover:text-amber-200">Parcourir le catalogue →</a>
+                    </p>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+{% endblock %}
