@@ -24,13 +24,13 @@ final class MovieController extends AbstractController
     public function showCatalogue(Request $request): Response
     {
         $tag = $request->query->get('search', 'general');
-        return $this->render('movie/index.html.twig', ['tag' => $tag]);
+        return $this->render('movie/catalogue.html.twig', ['tag' => $tag]);
     }
 
     #[Route('/movie/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function showMovieDetail(int $id): Response
+    public function showMovieDetail(Movie $movie): Response
     {
-        return $this->render('movie/index.html.twig', ['tag' => $id]);
+        return $this->render('movie/index.html.twig', ['movie' => $movie]);
     }
 
     #[Route('/api/catalogue', name: 'api_movie_list', methods: ['GET'])]
@@ -51,7 +51,7 @@ final class MovieController extends AbstractController
             $em->flush();
 
             $this->addFlash('success', 'Le produit a bien été créé.');
-            return $this->redirectToRoute('app_movies', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_movie', [], Response::HTTP_SEE_OTHER);
         }
         // Symfony 8 convertit $form en FormView et renvoie 422 automatiquement si invalide
         return $this->render('movie/new.html.twig', ['form' => $form]);
