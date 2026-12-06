@@ -1,26 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Category{% endblock %}
+{% block title %}{{ category.name }}{% endblock %}
 
 {% block body %}
-    <h1>Category</h1>
+    <main class="min-h-screen bg-slate-950 px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl">
+            <a href="{{ path('app_category_index') }}" class="text-sm text-slate-400 hover:text-amber-300">← Retour aux catégories</a>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ category.id }}</td>
-            </tr>
-            <tr>
-                <th>Name</th>
-                <td>{{ category.name }}</td>
-            </tr>
-        </tbody>
-    </table>
+            <article class="mt-6 rounded-2xl border border-white/10 bg-slate-900 p-6 sm:p-8">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Catégorie n° {{ category.id }}</p>
+                <h1 class="mt-2 text-3xl font-bold text-white">{{ category.name }}</h1>
 
-    <a href="{{ path('app_category_index') }}">back to list</a>
-
-    <a href="{{ path('app_category_edit', {'id': category.id}) }}">edit</a>
-
-    {{ include('category/_delete_form.html.twig') }}
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a
+                        href="{{ path('app_category_edit', {'id': category.id}) }}"
+                        class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
+                    >
+                        Modifier
+                    </a>
+                    {{ include('category/_delete_form.html.twig') }}
+                </div>
+            </article>
+        </div>
+    </main>
 {% endblock %}

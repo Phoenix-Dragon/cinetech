@@ -1,38 +1,71 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
-
-        {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+    <main class="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-950 px-4 py-12">
+        <div class="w-full max-w-md">
+            <div class="mb-8 text-center">
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400 text-2xl">🎬</span>
+                <h1 class="mt-4 text-3xl font-bold text-white">Connexion</h1>
+                <p class="mt-2 text-sm text-slate-400">Retrouvez vos avis et votre watchlist.</p>
             </div>
-        {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+            <div class="rounded-2xl bg-white p-6 shadow-xl sm:p-8">
+                {% if error %}
+                    <div class="mb-5 rounded-xl border-2 border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                        ⚠ {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
 
-        {#
-            Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
-            See https://symfony.com/doc/current/security/remember_me.html
+                {% if app.user %}
+                    <div class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                        Vous êtes déjà connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.
+                        <a href="{{ path('app_logout') }}" class="font-semibold underline">Se déconnecter</a>
+                    </div>
+                {% endif %}
 
-            <div class="checkbox mb-3">
-                <input type="checkbox" name="_remember_me" id="_remember_me">
-                <label for="_remember_me">Remember me</label>
+                <form method="post">
+                    <div class="mb-5">
+                        <label for="username" class="block text-sm font-semibold text-slate-700">Adresse e-mail</label>
+                        <input
+                            type="email"
+                            value="{{ last_username }}"
+                            name="_username"
+                            id="username"
+                            autocomplete="email"
+                            required
+                            autofocus
+                            placeholder="vous@exemple.fr"
+                            class="mt-1.5 block w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder-slate-400 shadow-sm transition hover:border-slate-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/30"
+                        >
+                    </div>
+
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-semibold text-slate-700">Mot de passe</label>
+                        <input
+                            type="password"
+                            name="_password"
+                            id="password"
+                            autocomplete="current-password"
+                            required
+                            placeholder="••••••••"
+                            class="mt-1.5 block w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-slate-900 placeholder-slate-400 shadow-sm transition hover:border-slate-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/30"
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-300">
+                        Se connecter
+                    </button>
+                </form>
             </div>
-        #}
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
-    </form>
+            <p class="mt-6 text-center text-sm text-slate-400">
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}" class="font-semibold text-amber-300 hover:text-amber-200">Créer un compte</a>
+            </p>
+        </div>
+    </main>
 {% endblock %}
