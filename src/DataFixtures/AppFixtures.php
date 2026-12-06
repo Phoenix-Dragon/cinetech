@@ -4,15 +4,31 @@ namespace App\DataFixtures;
 
 use App\Entity\Category;
 use App\Entity\Movie;
+use App\Entity\User;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(
+        private UserPasswordHasherInterface $hasher,
+    ) {}
+
     public function load(ObjectManager $manager): void
     {
         $faker = Factory::create('fr_FR');
+        $admin = new User();
+        $admin->setEmail('admin@cinetech.fr')
+            ->setRoles(['ROLE_ADMIN']);
+        $admin->setPassword($this->hasher->hashPassword($admin, 'admin123'));
+        $manager->persist($admin);
+
+        $user = new User();
+        $user->setEmail('user@cinetech.fr');
+        $user->setPassword($this->hasher->hashPassword($user, 'user123'));
+        $manager->persist($user);
 
         $categories = [];
         foreach (['Science-Fiction', 'Action', 'Thriller', 'Comédie', 'Drame'] as $name) {
