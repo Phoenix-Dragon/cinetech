@@ -1,4 +1,9 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
-{{ form_end(form) }}
+<div class="rounded-2xl bg-white p-6 text-slate-900 shadow-xl sm:p-8">
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        {{ form_row(form.name, {label: 'Nom de la catégorie', attr: {placeholder: 'Ex. : Science-Fiction'}}) }}
+        {{ form_rest(form) }}
+        <button type="submit" class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300">
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    {{ form_end(form) }}
+</div>
