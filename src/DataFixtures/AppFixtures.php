@@ -25,11 +25,11 @@ class AppFixtures extends Fixture
         for ($i = 0; $i < 30; $i++) {
             $movie = new Movie();
             $movie->setTitre(ucfirst($faker->words(3, true)))
-                ->setSynopsis(ucfirst($faker->words(10, true)))
-                ->setNotePresse($faker->randomFloat(1, 0, 10))
-                ->setDuree($faker->randomFloat(2, 0, 5))
-                ->setAffiche(ucfirst($faker->words(3, true)))
-                ->setDateSortie($faker->dateTime())
+                ->setSynopsis($faker->paragraphs(2, true))
+                ->setNotePresse($faker->randomFloat(1, 0, 5))
+                ->setDuree($faker->numberBetween(80, 180))
+                ->setAffiche('https://picsum.photos/seed/cinetech' . $i . '/400/600')
+                ->setDateSortie($faker->dateTimeBetween('-30 years', 'now'))
                 ->setCategory($faker->randomElement($categories));
             $manager->persist($movie);
         }

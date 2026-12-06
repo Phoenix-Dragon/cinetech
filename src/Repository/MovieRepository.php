@@ -16,7 +16,7 @@ class MovieRepository extends ServiceEntityRepository
         parent::__construct($registry, Movie::class);
     }
 
-    public function findAllWithCategory()
+    public function findAllWithCategory(): array
     {
         return $this->createQueryBuilder('m')
             ->innerJoin('m.category', 'c')
@@ -27,13 +27,22 @@ class MovieRepository extends ServiceEntityRepository
     }
 
 
-    public function findOneWithCategory()
+    /**
+     * @return Movie[]
+     */
+    public function findBySearch(?string $search): array
     {
-        return $this->createQueryBuilder('m')
+        $qb = $this->createQueryBuilder('m')
             ->innerJoin('m.category', 'c')
             ->addSelect('c')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('m.id', 'DESC');
+
+        if ($search !== null && trim($search) !== '') {
+            $qb->andWhere('m.titre LIKE :search')
+                ->setParameter('search', '%' . trim($search) . '%');
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
 

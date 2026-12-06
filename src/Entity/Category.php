@@ -6,6 +6,7 @@ use App\Repository\CategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 class Category
@@ -16,17 +17,19 @@ class Category
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom de la catégorie est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $name = null;
 
     /**
      * @var Collection<int, Movie>
      */
     #[ORM\OneToMany(targetEntity: Movie::class, mappedBy: 'category')]
-    private Collection $no;
+    private Collection $movies;
 
     public function __construct()
     {
-        $this->no = new ArrayCollection();
+        $this->movies = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -39,7 +42,7 @@ class Category
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(?string $name): static
     {
         $this->name = $name;
 
@@ -49,30 +52,32 @@ class Category
     /**
      * @return Collection<int, Movie>
      */
-    public function getNo(): Collection
+    public function getMovies(): Collection
     {
-        return $this->no;
+        return $this->movies;
     }
 
-    public function addNo(Movie $no): static
+    public function addMovie(Movie $movie): static
     {
-        if (!$this->no->contains($no)) {
-            $this->no->add($no);
-            $no->setCategory($this);
+        if (!$this->movies->contains($movie)) {
+            $this->movies->add($movie);
+            $movie->setCategory($this);
         }
 
         return $this;
     }
 
-    public function removeNo(Movie $no): static
+    public function removeMovie(Movie $movie): static
     {
-        if ($this->no->removeElement($no)) {
-            // set the owning side to null (unless already changed)
-            if ($no->getCategory() === $this) {
-                $no->setCategory(null);
-            }
+        if ($this->movies->removeElement($movie) && $movie->getCategory() === $this) {
+            $movie->setCategory(null);
         }
 
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        return (string) $this->name;
     }
 }

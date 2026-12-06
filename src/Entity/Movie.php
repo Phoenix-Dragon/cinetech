@@ -25,8 +25,7 @@ class Movie
     )]
     private ?string $titre = null;
 
-    #[ORM\Column(length: 255)]
-
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $synopsis = null;
 
     #[ORM\Column]
@@ -38,22 +37,22 @@ class Movie
     #[Assert\NotNull(message: 'La date de sortie est obligatoire.')]
     private ?\DateTime $dateSortie = null;
 
-    #[ORM\Column]
-    #[Assert\NotNull(message: 'La note est obligatoire.')]
+    #[ORM\Column(nullable: true)]
     #[Assert\Range(
         min: 0,
-        max: 10,
+        max: 5,
         notInRangeMessage: 'La note doit être comprise entre {{ min }} et {{ max }}.'
     )]
     private ?float $notePresse = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Url(message: 'L\'URL de l\'affiche n\'est pas valide.', requireTld: true)]
     #[Assert\Length(max: 255)]
     private ?string $affiche = null;
 
-    #[ORM\ManyToOne(inversedBy: 'no')]
+    #[ORM\ManyToOne(inversedBy: 'movies')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'La catégorie est obligatoire.')]
     private ?Category $category = null;
 
     public function getId(): ?int
@@ -66,7 +65,7 @@ class Movie
         return $this->titre;
     }
 
-    public function setTitre(string $titre): static
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -78,7 +77,7 @@ class Movie
         return $this->synopsis;
     }
 
-    public function setSynopsis(string $synopsis): static
+    public function setSynopsis(?string $synopsis): static
     {
         $this->synopsis = $synopsis;
 
@@ -90,7 +89,7 @@ class Movie
         return $this->duree;
     }
 
-    public function setDuree(int $duree): static
+    public function setDuree(?int $duree): static
     {
         $this->duree = $duree;
 
@@ -102,19 +101,19 @@ class Movie
         return $this->dateSortie;
     }
 
-    public function setDateSortie(\DateTime $dateSortie): static
+    public function setDateSortie(?\DateTime $dateSortie): static
     {
         $this->dateSortie = $dateSortie;
 
         return $this;
     }
 
-    public function getNotePresse(): ?int
+    public function getNotePresse(): ?float
     {
         return $this->notePresse;
     }
 
-    public function setNotePresse(int $notePresse): static
+    public function setNotePresse(?float $notePresse): static
     {
         $this->notePresse = $notePresse;
 
@@ -126,7 +125,7 @@ class Movie
         return $this->affiche;
     }
 
-    public function setAffiche(string $affiche): static
+    public function setAffiche(?string $affiche): static
     {
         $this->affiche = $affiche;
 
