@@ -1,5 +1,5 @@
 twig:
-    form_themes: ['tailwind_2_layout.html.twig']
+    form_themes: ['form/cinetech_layout.html.twig']
     file_name_pattern: '*.twig'
 
 when@test:
