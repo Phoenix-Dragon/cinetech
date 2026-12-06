@@ -28,6 +28,16 @@
 
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-400">Synopsis</h2>
                     <p class="mt-3 whitespace-pre-line text-slate-300">{{ movie.synopsis ?? 'Aucun synopsis disponible.' }}</p>
+                    {% if is_granted('ROLE_USER') %}
+                        <button
+                            type="button"
+                            class="js-watchlist-toggle mt-6 rounded-xl px-4 py-2 text-sm font-bold text-white {{ watchlistItem ? 'bg-emerald-600' : 'bg-white/10' }}"
+                            data-url="{{ path('app_watchlist_toggle', {id: movie.id}) }}"
+                            data-csrf="{{ csrf_token('watchlist' ~ movie.id) }}"
+                        >
+                            {{ watchlistItem ? '✓ Dans ma watchlist' : '+ Ajouter à ma watchlist' }}
+                        </button>
+                    {% endif %}
 
                     {% if is_granted('ROLE_ADMIN') %}
                         <div class="mt-8 flex gap-3">
