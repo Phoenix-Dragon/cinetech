@@ -16,6 +16,7 @@ use App\Entity\Review;
 use App\Entity\User;
 use App\Form\ReviewType;
 use App\Repository\ReviewRepository;
+use App\Repository\WatchlistItemRepository;
 
 final class MovieController extends AbstractController
 {
@@ -31,14 +32,13 @@ final class MovieController extends AbstractController
     }
 
     #[Route('/catalogue/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function show(Movie $movie, Request $request, EntityManagerInterface $em, ReviewRepository $reviewRepository): Response
+    public function show(Movie $movie, Request $request, EntityManagerInterface $em, ReviewRepository $reviewRepository, WatchlistItemRepository $watchlistRepository): Response
     {
         $review = new Review();
         $form = $this->createForm(ReviewType::class, $review);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            // La fiche est publique en GET, mais seul un membre connecté peut publier
             $this->denyAccessUnlessGranted('ROLE_USER');
 
             if ($form->isValid()) {
@@ -62,6 +62,9 @@ final class MovieController extends AbstractController
             'movie' => $movie,
             'reviews' => $reviewRepository->findByMovieWithAuthor($movie),
             'reviewForm' => $form,
+            'watchlistItem' => $this->getUser() instanceof User
+                ? $watchlistRepository->findOneBy(['user' => $this->getUser(), 'movie' => $movie])
+                : null,
         ]);
     }
 
