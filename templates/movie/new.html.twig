@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un film{% endblock %}
+
+{% block body %}
+    <main class="min-h-screen bg-slate-950 px-4 py-12">
+        <div class="mx-auto max-w-2xl">
+            <h1 class="mb-6 text-3xl font-bold text-white">Ajouter un film</h1>
+            {{ include('movie/_form.html.twig', {button_label: 'Ajouter'}) }}
+        </div>
+    </main>
+{% endblock %}

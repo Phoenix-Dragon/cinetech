@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ movie.titre }}{% endblock %}
+
+{% block body %}
+    <main class="min-h-screen bg-slate-950 px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl">
+            <a href="{{ path('app_movie_index') }}" class="text-sm text-slate-400 hover:text-amber-300">← Retour au catalogue</a>
+
+            <article class="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+                {% if movie.affiche %}
+                    <img src="{{ movie.affiche }}" alt="Affiche de {{ movie.titre }}" class="h-72 w-full object-cover">
+                {% endif %}
+
+                <div class="p-6 sm:p-8">
+                    <div class="flex items-start justify-between gap-4">
+                        <h1 class="text-3xl font-bold text-white">{{ movie.titre }}</h1>
+                        <span class="shrink-0 rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-slate-950">
+                            ★ {{ movie.notePresse ?? '-' }}
+                        </span>
+                    </div>
+
+                    <p class="mt-3 text-sm text-slate-400">
+                        {{ movie.category.name }} · {{ movie.dateSortie|date('d/m/Y') }} · {{ movie.duree }} min
+                    </p>
+
+                    <hr class="my-6 border-white/10">
+
+                    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-400">Synopsis</h2>
+                    <p class="mt-3 whitespace-pre-line text-slate-300">{{ movie.synopsis ?? 'Aucun synopsis disponible.' }}</p>
+                    {% if is_granted('ROLE_USER') %}
+                        <button
+                            type="button"
+                            class="js-watchlist-toggle mt-6 rounded-xl px-4 py-2 text-sm font-bold text-white {{ watchlistItem ? 'bg-emerald-600' : 'bg-white/10' }}"
+                            data-url="{{ path('app_watchlist_toggle', {id: movie.id}) }}"
+                            data-csrf="{{ csrf_token('watchlist' ~ movie.id) }}"
+                        >
+                            {{ watchlistItem ? '✓ Dans ma watchlist' : '+ Ajouter à ma watchlist' }}
+                        </button>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="mt-8 flex gap-3">
+                            <a
+                                href="{{ path('app_movie_edit', {id: movie.id}) }}"
+                                class="rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
+                            >
+                                Modifier ce film
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{{ path('app_movie_delete', {id: movie.id}) }}"
+                                onsubmit="return confirm('Supprimer définitivement ce film ?');"
+                            >
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ movie.id) }}">
+                                <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500">
+                                    Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </article>
+            <section class="mt-8 rounded-2xl border border-white/10 bg-slate-900 p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-white">Avis des membres ({{ reviews|length }})</h2>
+
+                {% if is_granted('ROLE_USER') %}
+                    <div class="mt-6 rounded-xl bg-white p-6 text-slate-900">
+                        {{ form_start(reviewForm, {attr: {novalidate: 'novalidate'}}) }}
+                            {{ form_widget(reviewForm) }}
+                            <button type="submit" class="mt-4 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300">
+                                Publier mon avis
+                            </button>
+                        {{ form_end(reviewForm) }}
+                    </div>
+                {% else %}
+                    <p class="mt-4 text-sm text-slate-400">
+                        <a href="{{ path('app_login') }}" class="text-amber-300 hover:text-amber-200">Connectez-vous</a> pour donner votre avis.
+                    </p>
+                {% endif %}
+
+                <div class="mt-6 space-y-4">
+                    {% for review in reviews %}
+                        <article class="rounded-xl border border-white/10 p-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-semibold text-white">{{ review.author.email }}</span>
+                                <span class="text-amber-300">{% for i in 1..review.rating %}★{% endfor %}</span>
+                            </div>
+                            <p class="mt-2 whitespace-pre-line text-slate-300">{{ review.comment }}</p>
+                            <p class="mt-2 text-xs text-slate-500">{{ review.createdAt|date('d/m/Y à H:i') }}</p>
+                        </article>
+                    {% else %}
+                        <p class="text-sm text-slate-400">Aucun avis pour le moment.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </main>
+{% endblock %}

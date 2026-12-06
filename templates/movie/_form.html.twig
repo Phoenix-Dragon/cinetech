@@ -1,0 +1,8 @@
+<div class="rounded-2xl bg-white p-6 text-slate-900 sm:p-8">
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="mt-4 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300">
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    {{ form_end(form) }}
+</div>
