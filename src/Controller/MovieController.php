@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class MovieController extends AbstractController
 {
@@ -31,6 +32,7 @@ final class MovieController extends AbstractController
         return $this->render('movie/show.html.twig', ['movie' => $movie]);
     }
 
+    #[IsGranted('ROLE_ADMIN')]
     #[Route('/catalogue/nouveau', name: 'app_movie_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
@@ -50,6 +52,7 @@ final class MovieController extends AbstractController
         return $this->render('movie/new.html.twig', ['form' => $form]);
     }
 
+    #[IsGranted('ROLE_ADMIN')]
     #[Route('/catalogue/{id}/modifier', name: 'app_movie_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Movie $movie, Request $request, EntityManagerInterface $em): Response
     {
@@ -70,6 +73,7 @@ final class MovieController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_ADMIN')]
     #[Route('/catalogue/{id}/supprimer', name: 'app_movie_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Movie $movie, Request $request, EntityManagerInterface $em): Response
     {
