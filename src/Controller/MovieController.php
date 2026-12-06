@@ -12,6 +12,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\Review;
+use App\Entity\User;
+use App\Form\ReviewType;
+use App\Repository\ReviewRepository;
 
 final class MovieController extends AbstractController
 {
@@ -26,10 +30,39 @@ final class MovieController extends AbstractController
         ]);
     }
 
-    #[Route('/catalogue/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Movie $movie): Response
+    #[Route('/catalogue/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function show(Movie $movie, Request $request, EntityManagerInterface $em, ReviewRepository $reviewRepository): Response
     {
-        return $this->render('movie/show.html.twig', ['movie' => $movie]);
+        $review = new Review();
+        $form = $this->createForm(ReviewType::class, $review);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted()) {
+            // La fiche est publique en GET, mais seul un membre connecté peut publier
+            $this->denyAccessUnlessGranted('ROLE_USER');
+
+            if ($form->isValid()) {
+                /** @var User $user */
+                $user = $this->getUser();
+
+                $review->setMovie($movie)
+                    ->setAuthor($user)
+                    ->setCreatedAt(new \DateTimeImmutable());
+
+                $em->persist($review);
+                $em->flush();
+
+                $this->addFlash('success', 'Merci, votre avis a été publié.');
+
+                return $this->redirectToRoute('app_movie_show', ['id' => $movie->getId()], Response::HTTP_SEE_OTHER);
+            }
+        }
+
+        return $this->render('movie/show.html.twig', [
+            'movie' => $movie,
+            'reviews' => $reviewRepository->findByMovieWithAuthor($movie),
+            'reviewForm' => $form,
+        ]);
     }
 
     #[IsGranted('ROLE_ADMIN')]

@@ -52,6 +52,39 @@
                     {% endif %}
                 </div>
             </article>
+            <section class="mt-8 rounded-2xl border border-white/10 bg-slate-900 p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-white">Avis des membres ({{ reviews|length }})</h2>
+
+                {% if is_granted('ROLE_USER') %}
+                    <div class="mt-6 rounded-xl bg-white p-6 text-slate-900">
+                        {{ form_start(reviewForm, {attr: {novalidate: 'novalidate'}}) }}
+                            {{ form_widget(reviewForm) }}
+                            <button type="submit" class="mt-4 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300">
+                                Publier mon avis
+                            </button>
+                        {{ form_end(reviewForm) }}
+                    </div>
+                {% else %}
+                    <p class="mt-4 text-sm text-slate-400">
+                        <a href="{{ path('app_login') }}" class="text-amber-300 hover:text-amber-200">Connectez-vous</a> pour donner votre avis.
+                    </p>
+                {% endif %}
+
+                <div class="mt-6 space-y-4">
+                    {% for review in reviews %}
+                        <article class="rounded-xl border border-white/10 p-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-semibold text-white">{{ review.author.email }}</span>
+                                <span class="text-amber-300">{% for i in 1..review.rating %}★{% endfor %}</span>
+                            </div>
+                            <p class="mt-2 whitespace-pre-line text-slate-300">{{ review.comment }}</p>
+                            <p class="mt-2 text-xs text-slate-500">{{ review.createdAt|date('d/m/Y à H:i') }}</p>
+                        </article>
+                    {% else %}
+                        <p class="text-sm text-slate-400">Aucun avis pour le moment.</p>
+                    {% endfor %}
+                </div>
+            </section>
         </div>
     </main>
 {% endblock %}
